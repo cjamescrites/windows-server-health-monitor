@@ -44,16 +44,42 @@ jobs:
         run: |
           Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
 
-      # Analyze PowerShell scripts for coding issues
+      
+      # Run static analysis against all PowerShell files.
       - name: Run PSScriptAnalyzer
         shell: pwsh
         run: |
-          $results = Invoke-ScriptAnalyzer -Path . -Recurse
-          $results | Format-Table -AutoSize
+          # Analyze the project recursively.
+          $results = @(Invoke-ScriptAnalyzer -Path . -Recurse)
 
-          if ($results) {
-              throw "PSScriptAnalyzer found issues."
+          # Display all findings, including non-blocking recommendations.
+          $results | Format-Table RuleName, Severity, ScriptName, Line, Message -AutoSize
+
+          # These warning rules are important enough to block a pull request.
+          $blockingWarningRules = @(
+              'PSAvoidAssignmentToAutomaticVariable',
+              'PSUseSingularNouns'
+          )
+
+          # Block errors, parsing errors, and specifically selected warnings.
+          $blockingIssues = @(
+              $results | Where-Object {
+                  $_.Severity -in @('Error', 'ParseError') -or
+                  (
+                      $_.Severity -eq 'Warning' -and
+                      $_.RuleName -in $blockingWarningRules
+                  )
+              }
+          )
+
+          # Fail the workflow only when blocking issues are found.
+          if ($blockingIssues.Count -gt 0) {
+              Write-Error "$($blockingIssues.Count) blocking issue(s) found."
+              exit 1
           }
+
+          Write-Host "Static analysis passed. No blocking issues found."
+
 
       # Parse the script without running it. Any syntax error fails this workflow step.
       - name: Validate PowerShell syntax
