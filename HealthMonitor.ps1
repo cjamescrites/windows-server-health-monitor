@@ -189,7 +189,7 @@ function Invoke-HealthCheck {
     # Wrap results in arrays so empty results are handled consistently.
     $serviceResults = @(Get-ServiceHealth -Name $Services)
     $diskResults = @(Get-DiskHealth -WarningPercentFree $WarningPercentFree)
-    $errorResults = @(Get-RecentApplicationErrors -Hours $Hours)
+    $errorResults = @(Get-RecentApplicationError -Hours $Hours)
 
     # Overall health uses service and disk checks. Event errors are displayed for
     # investigation because event severity alone does not establish business impact.
@@ -225,7 +225,7 @@ if (-not $NoRun) {
     if ($report.Services.Count -eq 0) {
         Write-Output "  No services selected."
     } else {
-        $report.Services | Format-Table Name, Status, Healthy, Message -AutoSize | Out-Output
+        $report.Services | Format-Table Name, Status, Healthy, Message -AutoSize | Out-String
     }
 
     # Print fixed-disk capacity results.
@@ -233,7 +233,7 @@ if (-not $NoRun) {
     if ($report.Disks.Count -eq 0) {
         Write-Output "  No fixed disks found."
     } else {
-        $report.Disks | Format-Table Drive, SizeGB, FreeGB, PercentFree, Healthy, Message -AutoSize | Out-Output
+        $report.Disks | Format-Table Drive, SizeGB, FreeGB, PercentFree, Healthy, Message -AutoSize | Out-String
     }
 
     # Print recent event errors or a clear message when there are none.
@@ -241,6 +241,6 @@ if (-not $NoRun) {
     if ($report.RecentAppErrors.Count -eq 0) {
         Write-Output "  No matching errors found in the selected time window."
     } else {
-        $report.RecentAppErrors | Format-Table TimeCreated, Provider, EventId, Message -Wrap -AutoSize | Out-Output
+        $report.RecentAppErrors | Format-Table TimeCreated, Provider, EventId, Message -Wrap -AutoSize | Out-String
     }
 }
