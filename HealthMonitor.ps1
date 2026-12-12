@@ -124,7 +124,7 @@ function Get-DiskHealth {
     }
 }
 
-function Get-RecentApplicationErrors {
+function Get-RecentApplicationError {
     <# Return up to 20 error-level events from the Application log. #>
     [CmdletBinding()]
     param(
@@ -145,12 +145,12 @@ function Get-RecentApplicationErrors {
         } -MaxEvents 20 -ErrorAction Stop
 
         # Select relevant fields and compress whitespace in event messages.
-        foreach ($event in $events) {
+        foreach ($appEvent in $events) {
             [pscustomobject]@{
-                TimeCreated = $event.TimeCreated
-                Provider    = $event.ProviderName
-                EventId     = $event.Id
-                Message     = (($event.Message -replace '\s+', ' ').Trim())
+                TimeCreated = $appEvent.TimeCreated
+                Provider    = $appEvent.ProviderName
+                EventId     = $appEvent.Id
+                Message     = (($appEvent.Message -replace '\s+', ' ').Trim())
             }
         }
     }
@@ -215,32 +215,32 @@ if (-not $NoRun) {
         -Hours $LookbackHours
 
     # Print report metadata and the overall status.
-    Write-Host "`nWindows Server Health Monitor"
-    Write-Host "Computer: $($report.ComputerName)"
-    Write-Host "Generated: $($report.GeneratedAt)"
-    Write-Host "Overall status: $(if ($report.Healthy) { 'HEALTHY' } else { 'ATTENTION REQUIRED' })"
+    Write-Output "Windows Server Health Monitor"
+    Write-Output "Computer: $($report.ComputerName)"
+    Write-Output "Generated: $($report.GeneratedAt)"
+    Write-Output "Overall status: $(if ($report.Healthy) { 'HEALTHY' } else { 'ATTENTION REQUIRED' })"
 
     # Print service results in a readable table.
-    Write-Host "`nServices"
+    Write-Output "`nServices"
     if ($report.Services.Count -eq 0) {
-        Write-Host "  No services selected."
+        Write-Output "  No services selected."
     } else {
-        $report.Services | Format-Table Name, Status, Healthy, Message -AutoSize | Out-Host
+        $report.Services | Format-Table Name, Status, Healthy, Message -AutoSize | Out-Output
     }
 
     # Print fixed-disk capacity results.
-    Write-Host "Disk space"
+    Write-Output "Disk space"
     if ($report.Disks.Count -eq 0) {
-        Write-Host "  No fixed disks found."
+        Write-Output "  No fixed disks found."
     } else {
-        $report.Disks | Format-Table Drive, SizeGB, FreeGB, PercentFree, Healthy, Message -AutoSize | Out-Host
+        $report.Disks | Format-Table Drive, SizeGB, FreeGB, PercentFree, Healthy, Message -AutoSize | Out-Output
     }
 
     # Print recent event errors or a clear message when there are none.
-    Write-Host "Recent Application log errors (up to 20)"
+    Write-Output "Recent Application log errors (up to 20)"
     if ($report.RecentAppErrors.Count -eq 0) {
-        Write-Host "  No matching errors found in the selected time window."
+        Write-Output "  No matching errors found in the selected time window."
     } else {
-        $report.RecentAppErrors | Format-Table TimeCreated, Provider, EventId, Message -Wrap -AutoSize | Out-Host
+        $report.RecentAppErrors | Format-Table TimeCreated, Provider, EventId, Message -Wrap -AutoSize | Out-Output
     }
 }

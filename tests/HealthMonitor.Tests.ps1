@@ -79,7 +79,7 @@ Describe "Get-DiskHealth" {
     }
 }
 
-Describe "Get-RecentApplicationErrors" {
+Describe "Get-RecentApplicationError" {
     It "returns event details and normalizes whitespace" {
         # Fake one Application log event to make the test deterministic.
         Mock Get-WinEvent {
@@ -92,7 +92,7 @@ Describe "Get-RecentApplicationErrors" {
         }
 
         # Check that the function returns the expected fields and cleaned message.
-        $result = @(Get-RecentApplicationErrors -Hours 24)
+        $result = @(Get-RecentApplicationError -Hours 24)
         $result.Count | Should -Be 1
         $result[0].Provider | Should -Be "ExampleApp"
         $result[0].EventId | Should -Be 1001
@@ -106,7 +106,7 @@ Describe "Get-RecentApplicationErrors" {
         }
 
         # The no-events case should be an empty result, not an error record.
-        $result = @(Get-RecentApplicationErrors -Hours 24)
+        $result = @(Get-RecentApplicationError -Hours 24)
         $result.Count | Should -Be 0
     }
 }
