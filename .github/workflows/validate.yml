@@ -64,10 +64,11 @@ jobs:
           # Block errors, parsing errors, and specifically selected warnings.
           $blockingIssues = @(
               $results | Where-Object {
-                  $_.Severity -in @('Error', 'ParseError') -or
+                  $_.Severity -eq 'Error' -or
+                  $_.RuleName -eq 'PSParseError' -or
                   (
-                      $_.Severity -eq 'Warning' -and
-                      $_.RuleName -in $blockingWarningRules
+                    $_.Severity -eq 'Warning' -and
+                    $_.RuleName -in $blockingWarningRules
                   )
               }
           )
